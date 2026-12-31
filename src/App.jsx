@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { connect } from "mqtt";
+import MotorControl from "./MotorControl";
 import "./App.css";
 
 const sensors = [
@@ -76,6 +77,7 @@ export default function App() {
   const [paused, setPaused] = useState(false);
   const [updated, setUpdated] = useState("");
 
+  const mqttRef = useRef(null);
   const pausedRef = useRef(false);
   const latest = useRef({ data: {}, history: [], updated: "" });
 
@@ -89,6 +91,7 @@ export default function App() {
     }
 
     const client = connect(url);
+    mqttRef.current = client;
 
     client.on("connect", () => {
       setStatus("Connected");
@@ -126,7 +129,10 @@ export default function App() {
       }
     });
 
-    return () => client.end(true);
+    return () => {
+      mqttRef.current = null;
+      client.end(true);
+    };
   }, []);
 
   function togglePause() {
@@ -207,6 +213,10 @@ export default function App() {
           ⚠ Threshold exceeded: {alarms.map(s => s.name).join(", ")}
         </div>
       )}
+
+      <MotorControl key={status === "Connected" ? "online" : "offline"}
+        clientRef={mqttRef} connected={status === "Connected"}
+        actualPwm={data.motor_pwm} />
 
       <h2>Sensor readings</h2>
 

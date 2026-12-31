@@ -178,3 +178,9 @@ button:hover { border-color: #38bdf8; }
 .status-red { color: #f87171; }
 .status-unknown { color: #94a3b8; }
 .threshold label { display: flex; flex-direction: column; gap: 8px; }
+
+.motor-control { margin-bottom: 28px; }
+.motor-control label { display: block; margin-bottom: 12px; }
+.motor-control input[type="range"] { width: 100%; padding: 0; accent-color: #38bdf8; }
+.motor-buttons { display: flex; gap: 12px; margin-top: 14px; }
+.motor-buttons button:disabled { opacity: .5; cursor: not-allowed; }
