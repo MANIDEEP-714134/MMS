@@ -12,10 +12,15 @@ const sensors = [
   { key: "motor_pwm", name: "Motor PWM", unit: "", icon: "⚙️" },
 ];
 
+// Clamp display values only. Keep raw telemetry for alerts and motor control.
+function displayReading(value) {
+  return Number.isFinite(value) ? Math.max(0, value) : NaN;
+}
+
 function SensorChart({ history, sensorKey, limit }) {
   const points = history.map((item, i) => ({
     x: 12 + (i / Math.max(history.length - 1, 1)) * 576,
-    value: item[sensorKey],
+    value: displayReading(item[sensorKey]),
   })).filter(p => Number.isFinite(p.value));
 
   if (!points.length) {
@@ -222,7 +227,7 @@ export default function App() {
 
       <div className="grid">
         {sensors.map(sensor => {
-          const value = data[sensor.key];
+          const value = displayReading(data[sensor.key]);
           const health = getHealth(sensor.key);
           const labels = {
             green: "Normal", yellow: "Warning", red: "Critical",

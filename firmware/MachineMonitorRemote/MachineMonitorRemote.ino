@@ -50,8 +50,6 @@ bool oledReady = false;
 #define MOTOR_IN2     14
 
 // ============== MOTOR ==============
-// Normally-open local enable switch between GPIO27 and GND.
-const int MOTOR_ENABLE_SWITCH = 27;
 const unsigned long MOTOR_TIMEOUT_MS = 3000;
 const char* MOTOR_COMMAND_TOPIC = "machine_monitor/machine_01/motor/command";
 uint8_t motorPwm = 0;
@@ -190,8 +188,7 @@ void disarmMotor() {
 }
 
 void serviceMotor() {
-  if (digitalRead(MOTOR_ENABLE_SWITCH) != LOW ||
-      WiFi.status() != WL_CONNECTED || !mqtt.connected() ||
+  if (WiFi.status() != WL_CONNECTED || !mqtt.connected() ||
       (motorArmed && millis() - lastMotorCommand > MOTOR_TIMEOUT_MS)) {
     disarmMotor();
   }
@@ -204,7 +201,7 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     if (payload[i] < '0' || payload[i] > '9') return;
     value = value * 10 + (payload[i] - '0');
   }
-  if (value > 255 || digitalRead(MOTOR_ENABLE_SWITCH) != LOW) return;
+  if (value > 255) return;
   // A zero command must arrive after any disarm before nonzero commands work.
   if (value == 0) {
     setMotorPwm(0);
@@ -491,7 +488,6 @@ void setup() {
   }
 
   // ============== MOTOR INITIALIZATION ==============
-  pinMode(MOTOR_ENABLE_SWITCH, INPUT_PULLUP);
   pinMode(MOTOR_EN, OUTPUT);
   pinMode(MOTOR_IN1, OUTPUT);
   pinMode(MOTOR_IN2, OUTPUT);
