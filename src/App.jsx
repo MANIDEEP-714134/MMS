@@ -9,7 +9,6 @@ const sensors = [
   { key: "power_W", name: "Power", unit: "W", icon: "📊" },
   { key: "temperature_C", name: "Temperature", unit: "°C", icon: "🌡️" },
   { key: "vibration_rms_mV", name: "Vibration", unit: "mV", icon: "〰️" },
-  { key: "motor_pwm", name: "Motor PWM", unit: "", icon: "⚙️" },
 ];
 
 // Clamp display values only. Keep raw telemetry for alerts and motor control.
@@ -176,9 +175,9 @@ export default function App() {
     }));
   }
 
-  const activeSensor = sensors.find(s => s.key === selected);
+  const activeSensor = sensors.find(s => s.key === selected) ?? sensors[0];
   const alarms = sensors.filter(s => getHealth(s.key) === "red");
-  const activeBand = getBand(selected);
+  const activeBand = getBand(activeSensor.key);
   const invalidBand = Number.isFinite(activeBand.warning) &&
     Number.isFinite(activeBand.red) && activeBand.warning >= activeBand.red;
 
@@ -260,7 +259,7 @@ export default function App() {
             <p>Last 60 MQTT messages</p>
           </div>
 
-          <select value={selected} onChange={e => setSelected(e.target.value)}>
+          <select value={activeSensor.key} onChange={e => setSelected(e.target.value)}>
             {sensors.map(s => (
               <option key={s.key} value={s.key}>{s.name}</option>
             ))}
@@ -269,7 +268,7 @@ export default function App() {
 
         <SensorChart
           history={history}
-          sensorKey={selected}
+          sensorKey={activeSensor.key}
           limit={invalidBand ? NaN : activeBand.red}
         />
 
@@ -277,16 +276,16 @@ export default function App() {
           <label>
             Warning threshold ({activeSensor.unit || "PWM"})
             <input type="number" step="any" placeholder="Warning"
-              value={limits[selected]?.warning ?? ""}
-              onChange={e => setThreshold(selected, "warning", e.target.value)} />
+              value={limits[activeSensor.key]?.warning ?? ""}
+              onChange={e => setThreshold(activeSensor.key, "warning", e.target.value)} />
           </label>
           <label>
             Critical threshold ({activeSensor.unit || "PWM"})
             <input type="number" step="any" placeholder="Critical"
-              value={limits[selected]?.red ?? ""}
-              onChange={e => setThreshold(selected, "red", e.target.value)} />
+              value={limits[activeSensor.key]?.red ?? ""}
+              onChange={e => setThreshold(activeSensor.key, "red", e.target.value)} />
           </label>
-          <button onClick={() => setLimits(prev => ({ ...prev, [selected]: {} }))}>
+          <button onClick={() => setLimits(prev => ({ ...prev, [activeSensor.key]: {} }))}>
             Clear
           </button>
         </div>
