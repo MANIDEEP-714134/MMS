@@ -10,12 +10,14 @@ This is the commanded PWM, not a measurement of shaft speed.
 2. Verify your driver accepts PWM on GPIO25 and the direction inputs on
    GPIO26 and GPIO14. Check the driver and motor ratings and wiring.
 3. Flash `MachineMonitorRemote.ino`. Start with the local switch released.
-4. For a supervised low-voltage bench test, hold the enable switch, select
-   a low PWM, and press Start. Stop or release the switch to stop.
+4. For a supervised low-voltage bench test, hold the enable switch while
+   the dashboard slider is at zero. Move the slider to request PWM. Return
+   it to zero or release the switch to stop.
 
 The firmware disarms on a lost connection or after 3 seconds without a
-command. Start again after a timeout. The dashboard sends a heartbeat every
-500 ms while running and stops sending when the page is hidden.
+command. After a timeout or release of the local switch, hold the switch
+and return the slider to zero before raising it again. The dashboard sends
+the slider value every 500 ms while visible. Hiding the page requests zero.
 
 The public EMQX broker allows other users to publish commands. Use it only
 for nonhazardous bench demonstrations. A GPIO switch and software timeout
